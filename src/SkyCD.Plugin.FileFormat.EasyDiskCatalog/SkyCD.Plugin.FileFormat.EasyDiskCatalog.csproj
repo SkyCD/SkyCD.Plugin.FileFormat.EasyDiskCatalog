@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
+    </ItemGroup>
+    <ItemGroup>
+        <!-- Isolated legacy-codec support: reads pre-2020 System.Data.SQLite RC4 databases.
+             Referenced only by this plugin; provides cross-platform sqlite3mc native libraries. -->
+        <PackageReference Include="SQLite3MC.PCLRaw.bundle" Version="2.7.1" />
+    </ItemGroup>
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Company>SkyCD</Company>
+        <Authors>SkyCD</Authors>
+        <AssemblyTitle>Easy Disk Catalog Maker</AssemblyTitle>
+    </PropertyGroup>
+    <PropertyGroup>
+        <Version>0.1.0</Version>
+        <PackageId>SkyCD.Plugin.FileFormat.EasyDiskCatalog</PackageId>
+        <Description>Import Easy Disk Catalog Maker 1.7 databases (.edcdb). Original application https://rbsoft.org/downloads/easy-disk-catalog-maker/changelog.html</Description>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.EasyDiskCatalog</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.EasyDiskCatalog</RepositoryUrl>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="/" />
+    </ItemGroup>
+</Project>
