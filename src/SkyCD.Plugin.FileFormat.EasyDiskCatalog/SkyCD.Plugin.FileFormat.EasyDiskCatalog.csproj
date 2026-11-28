@@ -16,9 +16,9 @@
         <AssemblyTitle>Easy Disk Catalog Maker</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.0</Version>
+        <Version>0.1.1</Version>
         <PackageId>SkyCD.Plugin.FileFormat.EasyDiskCatalog</PackageId>
-        <Description>Import Easy Disk Catalog Maker 1.7 databases (.edcdb). Original application https://rbsoft.org/downloads/easy-disk-catalog-maker/changelog.html</Description>
+        <Description>Import Easy Disk Catalog Maker 1.7 databases (.edcdb).</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.EasyDiskCatalog</PackageProjectUrl>
