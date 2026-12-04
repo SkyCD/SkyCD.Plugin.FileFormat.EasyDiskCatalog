@@ -16,7 +16,7 @@
         <AssemblyTitle>Easy Disk Catalog Maker</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.2</Version>
+        <Version>0.1.3</Version>
         <PackageId>SkyCD.Plugin.FileFormat.EasyDiskCatalog</PackageId>
         <Description>Import Easy Disk Catalog Maker 1.7 databases (.edcdb).</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
