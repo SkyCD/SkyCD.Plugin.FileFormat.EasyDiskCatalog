@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.IO;
 using System.Threading;
@@ -5,7 +6,6 @@ using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.FileFormats;
 using SkyCD.Plugin.FileFormat.EasyDiskCatalog.Models;
 using SkyCD.Plugin.FileFormat.EasyDiskCatalog.Parsing;
-using SkyCD.Plugin.Storage;
 
 namespace SkyCD.Plugin.FileFormat.EasyDiskCatalog;
 
@@ -15,7 +15,7 @@ namespace SkyCD.Plugin.FileFormat.EasyDiskCatalog;
 /// through the isolated SQLite3 Multiple Ciphers codec bundled with this plugin.
 /// Databases are always opened read-only and are never migrated, vacuumed or re-keyed.
 /// </summary>
-public sealed class EasyDiskCatalogPlugin : IFileFormatPluginCapability, IContentAwareFileFormatCapability
+public sealed class EasyDiskCatalogPlugin(IPluginTemporaryFileService temporaryFiles) : IFileFormatPluginCapability, IContentAwareFileFormatCapability
 {
     public FileFormatDescriptor SupportedFormat =>
         new(
@@ -41,7 +41,7 @@ public sealed class EasyDiskCatalogPlugin : IFileFormatPluginCapability, IConten
         try
         {
             stream.Position = 0;
-            using var temporary = TemporaryDatabase.CopyFrom(stream, ".db");
+            using var temporary = temporaryFiles.CopyFromAsync(stream, "catalog.db").GetAwaiter().GetResult();
             using var database = EasyDiskCatalogReader.OpenDatabase(temporary.Path);
             var tables = database.ReadTableNames();
             return tables.Contains("Disks")
@@ -77,8 +77,8 @@ public sealed class EasyDiskCatalogPlugin : IFileFormatPluginCapability, IConten
             }
             else
             {
-                using var temporary = TemporaryDatabase.CopyFrom(
-                    request.Source, ".db", cancellationToken: cancellationToken);
+                using var temporary = temporaryFiles.CopyFromAsync(
+                    request.Source, "catalog.db", cancellationToken).GetAwaiter().GetResult();
                 document = EasyDiskCatalogReader.Parse(
                     temporary.Path, null, request.Progress, cancellationToken);
             }
