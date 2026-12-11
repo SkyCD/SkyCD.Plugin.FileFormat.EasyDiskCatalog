@@ -1,0 +1,16 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        easy_disk_catalog:
+          exceptions:
+            easy_disk_catalog_parameter_binding_exception: "Nepavyko susieti duomenų bazės užklausos parametro {0} (kodas {1})."
+            easy_disk_catalog_missing_database_file_exception: "Nerastas „Easy Disk Catalog“ duomenų bazės failas „{0}“."
+            easy_disk_catalog_short_database_file_exception: "Duomenų bazės ilgis yra {0} baitų, todėl joje netelpa visa antraštė."
+            easy_disk_catalog_database_open_exception: "Nepavyko atverti „Easy Disk Catalog“ duomenų bazės (kodas {0})."
+            easy_disk_catalog_database_query_exception: "„Easy Disk Catalog“ duomenų bazės užklausa nepavyko (kodas {0})."
+            easy_disk_catalog_rejected_key_exception: "Duomenų bazė atmetė suderinamumo raktą (kodas {0})."
+            easy_disk_catalog_decryption_query_exception: "Nepavyko perskaityti užšifruotos duomenų bazės naudojant suderinamumo nuostatas."
+            easy_disk_catalog_statement_preparation_exception: "Nepavyko paruošti „Easy Disk Catalog“ duomenų bazės užklausos."
+            easy_disk_catalog_undecodable_header_exception: "Nepavyko iškoduoti užšifruotos duomenų bazės antraštės."
+            easy_disk_catalog_unsupported_exception: "Faile nėra palaikomos „Easy Disk Catalog“ duomenų bazės schemos."

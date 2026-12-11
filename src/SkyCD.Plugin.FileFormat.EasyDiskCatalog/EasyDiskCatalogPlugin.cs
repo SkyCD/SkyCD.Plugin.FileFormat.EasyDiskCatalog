@@ -1,10 +1,12 @@
 using SkyCD.SDK.Services;
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using SkyCD.SDK.Capabilities.Catalog;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.FileFormats;
-using SkyCD.Plugin.FileFormat.EasyDiskCatalog.Models;
 using SkyCD.Plugin.FileFormat.EasyDiskCatalog.Parsing;
 
 namespace SkyCD.Plugin.FileFormat.EasyDiskCatalog;
@@ -15,7 +17,7 @@ namespace SkyCD.Plugin.FileFormat.EasyDiskCatalog;
 /// through the isolated SQLite3 Multiple Ciphers codec bundled with this plugin.
 /// Databases are always opened read-only and are never migrated, vacuumed or re-keyed.
 /// </summary>
-public sealed class EasyDiskCatalogPlugin(IPluginTemporaryFileService temporaryFiles) : IFileFormatPluginCapability, IContentAwareFileFormatCapability
+public sealed class EasyDiskCatalogPlugin(IPluginTemporaryFileService temporaryFiles) : IFileReader, IContentAwareFileFormatCapability
 {
     public FileFormatDescriptor SupportedFormat =>
         new(
@@ -61,53 +63,35 @@ public sealed class EasyDiskCatalogPlugin(IPluginTemporaryFileService temporaryF
         }
     }
 
-    public Task<FileFormatReadResult> ReadAsync(
-        FileFormatReadRequest request,
-        CancellationToken cancellationToken = default)
+    public FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var sourcePath = request.SourcePath ?? (request.Source as FileStream)?.Name;
-            EasyDiskCatalogReportDocument document;
-            if (!string.IsNullOrWhiteSpace(sourcePath) && File.Exists(sourcePath))
-            {
-                // Open the source file directly read-only; the database engine never writes.
-                document = EasyDiskCatalogReader.Parse(
-                    sourcePath, null, request.Progress, cancellationToken);
-            }
-            else
-            {
-                using var temporary = temporaryFiles.CopyFromAsync(
-                    request.Source, "catalog.db", cancellationToken).GetAwaiter().GetResult();
-                document = EasyDiskCatalogReader.Parse(
-                    temporary.Path, null, request.Progress, cancellationToken);
-            }
-
-            return Task.FromResult(new FileFormatReadResult
-            {
-                Success = true,
-                Payload = document
-            });
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception exception)
-        {
-            return Task.FromResult(new FileFormatReadResult
-            {
-                Success = false,
-                Error = exception.Message
-            });
-        }
+        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal);
+        return new FileReadResult(ReadRecordsAsync(sourcePath, metadata, cancellationToken), metadata.AsReadOnly());
     }
 
-    public Task<FileFormatWriteResult> WriteAsync(FileFormatWriteRequest request,
-        CancellationToken cancellationToken = default)
+    private static async IAsyncEnumerable<CatalogRecord> ReadRecordsAsync(string path,
+        Dictionary<string, object?> metadata, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult(new FileFormatWriteResult
-        { Success = false, Error = "Easy Disk Catalog Maker catalogs are read-only. Export to another format instead." });
+        var document = await Task.Run(() => EasyDiskCatalogReader.Parse(path, cancellationToken: cancellationToken),
+            cancellationToken).ConfigureAwait(false);
+        foreach (var row in document.Rows)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            yield return new CatalogRecord((string)row["id"]!, (string)row["name"]!, row["type"] switch
+            {
+                "media" => CatalogRecordKind.Media,
+                "folder" => CatalogRecordKind.Folder,
+                _ => CatalogRecordKind.File
+            })
+            {
+                ParentId = (string?)row["parentId"],
+                Size = (long)row["size"]!,
+                ChildrenCount = (long)row["childrenCount"]!,
+                Properties = (Dictionary<string, object?>)row["properties"]!
+            };
+        }
+
+        metadata["importSummary"] = document.Summary;
     }
 }

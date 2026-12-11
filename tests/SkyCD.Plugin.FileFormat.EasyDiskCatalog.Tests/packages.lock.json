@@ -20,9 +20,9 @@
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.36, 3.0.0-alpha.36]",
-        "resolved": "3.0.0-alpha.36",
-        "contentHash": "eM3j0X92lqPoB8WXZi8QtnJ75vSRPwb8qXxfuI2DM2YQ2lGuTUAglGCT4mmBKY/sTb78v+hL+w1XqSE6VkXHOw=="
+        "requested": "[3.0.0-alpha.69, 3.0.0-alpha.69]",
+        "resolved": "3.0.0-alpha.69",
+        "contentHash": "f66Qspm2xgDoM9WgdtcIHzlGk5rnu6z3zJ4FrkgwGVMHkX+mTOZIxmVjxKfeIQR8wLeL2rWCpLIGz06uaIbNXw=="
       },
       "SkyCD.Testing": {
         "type": "Direct",
@@ -139,7 +139,7 @@
         "type": "Project",
         "dependencies": {
           "SQLite3MC.PCLRaw.bundle": "[2.7.1, )",
-          "SkyCD.SDK": "[3.0.0-alpha.36, 3.0.0-alpha.36]"
+          "SkyCD.SDK": "[3.0.0-alpha.69, 3.0.0-alpha.69]"
         }
       }
     }
