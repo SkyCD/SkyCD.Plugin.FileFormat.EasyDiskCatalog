@@ -1,0 +1,16 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        easy_disk_catalog:
+          exceptions:
+            easy_disk_catalog_parameter_binding_exception: "Could not bind database query parameter {0} (code {1})."
+            easy_disk_catalog_missing_database_file_exception: "The Easy Disk Catalog database file {0} was not found."
+            easy_disk_catalog_short_database_file_exception: "The database is {0} bytes long and cannot contain a complete header."
+            easy_disk_catalog_database_open_exception: "Could not open the Easy Disk Catalog database (code {0})."
+            easy_disk_catalog_database_query_exception: "The Easy Disk Catalog database query failed (code {0})."
+            easy_disk_catalog_rejected_key_exception: "The database rejected the compatibility key (code {0})."
+            easy_disk_catalog_decryption_query_exception: "Could not read the encrypted database using the compatibility settings."
+            easy_disk_catalog_statement_preparation_exception: "Could not prepare the Easy Disk Catalog database query."
+            easy_disk_catalog_undecodable_header_exception: "The encrypted database header could not be decoded."
+            easy_disk_catalog_unsupported_exception: "This file has no supported Easy Disk Catalog database schema."
