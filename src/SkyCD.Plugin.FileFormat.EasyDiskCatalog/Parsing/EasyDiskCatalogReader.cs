@@ -65,7 +65,7 @@ public static class EasyDiskCatalogReader
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         if (!File.Exists(filePath))
         {
-            throw new EasyDiskCatalogCorruptException($"database file '{filePath}' does not exist.");
+            throw new EasyDiskCatalogMissingDatabaseFileException(filePath);
         }
 
         using var database = OpenDatabase(filePath);
@@ -77,8 +77,7 @@ public static class EasyDiskCatalogReader
         var info = new FileInfo(filePath);
         if (info.Length < 16)
         {
-            throw new EasyDiskCatalogCorruptException(
-                $"database file is only {info.Length} bytes and cannot hold a database header.");
+            throw new EasyDiskCatalogShortDatabaseFileException(info.Length);
         }
 
         if (HasPlaintextSqliteHeader(filePath))
@@ -127,8 +126,7 @@ public static class EasyDiskCatalogReader
             }
         }
 
-        throw new EasyDiskCatalogDecryptionException(
-            "no page-size candidate decoded the catalog header");
+        throw new EasyDiskCatalogUndecodableHeaderException();
     }
 
     private static void ValidateRequiredTables(EasyDiskCatalogDatabase database)
