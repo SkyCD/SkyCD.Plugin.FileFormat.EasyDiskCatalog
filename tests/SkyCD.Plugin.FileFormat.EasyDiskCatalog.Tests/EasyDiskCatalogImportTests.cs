@@ -57,6 +57,88 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
         return Assert.IsType<EasyDiskCatalogReportDocument>(result.Payload);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GenuineEncryptedCatalog_ImportsFromPathAndStream(bool useSourcePath)
+    {
+        var fixturePath = Path.Combine(AppContext.BaseDirectory, "Fixtures", "skycd.edcdb");
+        var fixtureBytes = await File.ReadAllBytesAsync(fixturePath);
+        var databasePath = workspace.CreateFile("skycd.edcdb", fixtureBytes);
+        var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
+
+        using var detectionStream = new MemoryStream(fixtureBytes);
+        detectionStream.Position = 17;
+        Assert.True(plugin.CanHandleContent(detectionStream, "skycd.edcdb"));
+        Assert.Equal(17, detectionStream.Position);
+
+        using var stream = new MemoryStream(fixtureBytes);
+        var result = await plugin.ReadAsync(new FileFormatReadRequest
+        {
+            FormatId = "edcdb",
+            Source = stream,
+            FileName = "skycd.edcdb",
+            SourcePath = useSourcePath ? databasePath : null
+        });
+
+        Assert.True(result.Success, $"Import failed: {result.Error}");
+        var document = Assert.IsType<EasyDiskCatalogReportDocument>(result.Payload);
+        var summary = document.Summary;
+        Assert.True(summary.OpenedEncrypted);
+        Assert.Equal(4096, summary.EncryptedPageSizeCandidate);
+        Assert.Equal(1, summary.Disks);
+        Assert.Equal(159, summary.Folders);
+        Assert.Equal(4861, summary.Files);
+        Assert.Equal(1, summary.Categories);
+        Assert.Equal(1, summary.Contacts);
+        Assert.Equal(1, summary.Locations);
+        Assert.Equal(0, summary.CurrentLoans);
+        Assert.Equal(0, summary.LoanHistoryEntries);
+        Assert.Equal(0, summary.PreviewsFound);
+        Assert.Equal(0, summary.PreviewsMissing);
+        Assert.Equal(0, summary.PreviewsUnresolved);
+        Assert.Equal(0, summary.SkippedRows);
+
+        var rowsById = IndexById(document);
+        Assert.Equal(5021, rowsById.Count);
+        var disk = Assert.Single(document.Rows, row => TextOf(row, "type") == "media");
+        Assert.Equal("skycd-source", TextOf(disk, "name"));
+        Assert.Null(disk["parentId"]);
+        var properties = PropertiesOf(disk);
+        Assert.Equal("NTFS", TextOf(properties, "FileSystem"));
+        Assert.Equal("78522FEF", TextOf(properties, "SerialNumber"));
+        Assert.Equal("Fixed", TextOf(properties, "DiskType"));
+        Assert.Null(properties["Category"]);
+        Assert.Null(properties["Location"]);
+        Assert.Contains("fixture@example.test", TextOf(properties, "ContactDirectory"), StringComparison.Ordinal);
+
+        Assert.All(document.Rows.Where(row => row != disk),
+            row => Assert.True(rowsById.ContainsKey(TextOf(row, "parentId")), $"Orphaned row: {row["id"]}"));
+        Assert.Equal(fixtureBytes, await File.ReadAllBytesAsync(databasePath));
+    }
+
+    [Fact]
+    public async Task GenuineEncryptedCatalog_WriteIsUnsupportedAndLeavesTargetEmpty()
+    {
+        var fixturePath = Path.Combine(AppContext.BaseDirectory, "Fixtures", "skycd.edcdb");
+        var document = await ReadDirectAsync(fixturePath);
+        var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
+        using var target = new MemoryStream();
+
+        var result = await plugin.WriteAsync(new FileFormatWriteRequest
+        {
+            FormatId = "edcdb",
+            Target = target,
+            FileName = "recreated.edcdb",
+            Payload = document
+        });
+
+        Assert.False(plugin.SupportedFormat.CanWrite);
+        Assert.False(result.Success);
+        Assert.Contains("read-only", result.Error, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(0, target.Length);
+    }
+
     [Fact]
     public async Task EncryptedFixture_OpensWithPluginAndImportsHierarchy()
     {
@@ -262,6 +344,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
         Assert.True(result.Success, $"Import failed: {result.Error}");
         var document = Assert.IsType<EasyDiskCatalogReportDocument>(result.Payload);
         Assert.False(document.Summary.OpenedEncrypted);
+        Assert.Null(document.Summary.EncryptedPageSizeCandidate);
         Assert.Single(document.Rows);
     }
 

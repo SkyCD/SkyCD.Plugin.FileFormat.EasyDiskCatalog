@@ -20,7 +20,8 @@ public static class EasyDiskCatalogReader
 {
     internal const string CompatibilityPassword = "rVtvGfj3mLr*&!qe";
 
-    private static readonly int[] PageSizeCandidates = [4096, 1024, 2048, 8192, 512, 16384, 32768];
+    private static readonly int[] PageSizeCandidates =
+        [EasyDiskCatalogDatabase.DefaultEncryptedPageSize, 1024, 2048, 8192, 512, 16384, 32768];
 
     private static readonly string[] RequiredTables = ["Disks", "Folders", "Files"];
 
@@ -100,8 +101,7 @@ public static class EasyDiskCatalogReader
         {
             try
             {
-                var encrypted = EasyDiskCatalogDatabase.OpenEncrypted(
-                    filePath, password, pageSize == 4096 ? null : pageSize);
+                var encrypted = EasyDiskCatalogDatabase.OpenEncrypted(filePath, password, pageSize);
                 try
                 {
                     // Decoding worked: a schema mismatch is reported as-is, not as a
@@ -169,7 +169,8 @@ public static class EasyDiskCatalogReader
             .OrderBy(table => table, StringComparer.OrdinalIgnoreCase)
             .ToArray();
         summary.UnknownTables = unknownTables.Length;
-        summary.OpenedEncrypted = !HasPlaintextSqliteHeader(filePath);
+        summary.EncryptedPageSizeCandidate = database.EncryptedPageSizeCandidate;
+        summary.OpenedEncrypted = summary.EncryptedPageSizeCandidate.HasValue;
 
         var categories = ReadGroups(database, tables, "Categories", cancellationToken);
         var locations = ReadGroups(database, tables, "Locations", cancellationToken);

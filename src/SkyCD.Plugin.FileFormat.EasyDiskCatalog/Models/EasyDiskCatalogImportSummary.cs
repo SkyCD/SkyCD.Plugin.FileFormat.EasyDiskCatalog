@@ -34,5 +34,11 @@ public sealed class EasyDiskCatalogImportSummary
 
     public bool OpenedEncrypted { get; set; }
 
+    /// <summary>
+    /// The successful encrypted page-size candidate, or null for a plaintext database.
+    /// The 4096 candidate uses the codec default.
+    /// </summary>
+    public int? EncryptedPageSizeCandidate { get; set; }
+
     public List<string> Notes { get; } = [];
 }

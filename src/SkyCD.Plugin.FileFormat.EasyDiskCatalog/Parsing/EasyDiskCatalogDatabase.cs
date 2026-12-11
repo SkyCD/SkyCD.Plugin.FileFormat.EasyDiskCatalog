@@ -15,16 +15,21 @@ namespace SkyCD.Plugin.FileFormat.EasyDiskCatalog.Parsing;
 /// </summary>
 internal sealed class EasyDiskCatalogDatabase : IDisposable
 {
+    public const int DefaultEncryptedPageSize = 4096;
+
     private static readonly object ProviderGate = new();
     private static bool providerInitialized;
 
     private readonly sqlite3 db;
     private bool disposed;
 
-    private EasyDiskCatalogDatabase(sqlite3 db)
+    private EasyDiskCatalogDatabase(sqlite3 db, int? encryptedPageSizeCandidate = null)
     {
         this.db = db;
+        EncryptedPageSizeCandidate = encryptedPageSizeCandidate;
     }
+
+    public int? EncryptedPageSizeCandidate { get; }
 
     public static void EnsureProviderInitialized()
     {
@@ -50,21 +55,21 @@ internal sealed class EasyDiskCatalogDatabase : IDisposable
 
     /// <summary>
     /// Opens a legacy RC4-encrypted database read-only with the given UTF-8 password bytes.
-    /// When <paramref name="pageSize"/> is null the codec default is used.
+    /// The default candidate leaves the codec page size unset.
     /// </summary>
-    public static EasyDiskCatalogDatabase OpenEncrypted(string filePath, byte[] password, int? pageSize)
+    public static EasyDiskCatalogDatabase OpenEncrypted(string filePath, byte[] password, int pageSize)
     {
         EnsureProviderInitialized();
         var uri = new StringBuilder("file:", 64)
             .Append(EscapeFileUri(filePath))
             .Append("?cipher=rc4");
-        if (pageSize.HasValue)
+        if (pageSize != DefaultEncryptedPageSize)
         {
-            uri.Append("&legacy_page_size=").Append(pageSize.Value);
+            uri.Append("&legacy_page_size=").Append(pageSize);
         }
 
         var db = OpenUri(uri.ToString(), raw.SQLITE_OPEN_READONLY);
-        var handle = new EasyDiskCatalogDatabase(db);
+        var handle = new EasyDiskCatalogDatabase(db, pageSize);
         try
         {
             var rc = raw.sqlite3_key(db, password);
