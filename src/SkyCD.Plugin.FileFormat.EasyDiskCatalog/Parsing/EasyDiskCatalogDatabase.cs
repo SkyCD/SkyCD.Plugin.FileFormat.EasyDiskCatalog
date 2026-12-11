@@ -70,8 +70,7 @@ internal sealed class EasyDiskCatalogDatabase : IDisposable
             var rc = raw.sqlite3_key(db, password);
             if (rc != raw.SQLITE_OK)
             {
-                throw new EasyDiskCatalogDecryptionException(
-                    $"key rejected (result code {rc}).");
+                throw new EasyDiskCatalogRejectedKeyException(rc);
             }
 
             handle.Probe();
@@ -199,8 +198,7 @@ internal sealed class EasyDiskCatalogDatabase : IDisposable
                 raw.sqlite3_close_v2(db);
             }
 
-            throw new EasyDiskCatalogCorruptException(
-                $"cannot open database file (result code {rc}).");
+            throw new EasyDiskCatalogDatabaseOpenException(rc);
         }
 
         return db;
@@ -213,7 +211,7 @@ internal sealed class EasyDiskCatalogDatabase : IDisposable
         if (rc != raw.SQLITE_OK || handle is null)
         {
             ThrowForResult(rc, "statement preparation failed");
-            throw new EasyDiskCatalogCorruptException("statement preparation failed.");
+            throw new EasyDiskCatalogStatementPreparationException();
         }
 
         return new PreparedStatement(handle);
@@ -226,8 +224,7 @@ internal sealed class EasyDiskCatalogDatabase : IDisposable
             var rc = raw.sqlite3_bind_int64(handle, i + 1, values[i]);
             if (rc != raw.SQLITE_OK)
             {
-                throw new EasyDiskCatalogCorruptException(
-                    $"cannot bind query parameter {i + 1} (result code {rc}).");
+                throw new EasyDiskCatalogParameterBindingException(i + 1, rc);
             }
         }
     }
@@ -254,8 +251,8 @@ internal sealed class EasyDiskCatalogDatabase : IDisposable
     {
         var detail = raw.sqlite3_errmsg(db).utf8_to_string();
         throw rc == raw.SQLITE_NOTADB
-            ? new EasyDiskCatalogDecryptionException($"{action}: {detail}")
-            : new EasyDiskCatalogCorruptException($"{action} (result code {rc}): {detail}");
+            ? new EasyDiskCatalogDecryptionQueryException(action, detail)
+            : new EasyDiskCatalogDatabaseQueryException(action, rc, detail);
     }
 
     private static string QuoteIdentifier(string identifier)
