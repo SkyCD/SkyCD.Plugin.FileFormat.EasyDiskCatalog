@@ -106,5 +106,3 @@ Not supported:
   a real catalog contributed to a SkyCD issue; the
   [fixture notes](tests/SkyCD.Plugin.FileFormat.EasyDiskCatalog.Tests/Fixtures/README.md) describe
   where it came from.
-
-Licensed under [MIT](LICENSE). Bundled dependencies keep their own licenses.
