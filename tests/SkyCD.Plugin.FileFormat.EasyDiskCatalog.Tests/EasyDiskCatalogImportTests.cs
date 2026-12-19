@@ -1,4 +1,6 @@
+using SkyCD.Testing;
 using SkyCD.Plugin.FileFormat.EasyDiskCatalog.Parsing;
+using SkyCD.SDK.Models;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.Plugin.FileFormat.EasyDiskCatalog.Exceptions;
 using System;
@@ -61,17 +63,18 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
         Assert.True(plugin.CanHandleContent(detectionStream, "skycd.edcdb"));
         Assert.Equal(17, detectionStream.Position);
 
-        var result = Assert.IsAssignableFrom<IFileReader>(plugin).ReadAsync(databasePath);
-        var records = await result.Records.ToArrayAsync();
+        using var result = new InMemoryCatalogRepository();
+        await Assert.IsAssignableFrom<IFileReader>(plugin).ReadAsync(databasePath, result);
+        var records = await result.Items.GetAll().ToArrayAsync();
         Assert.Equal(5021, records.Length);
-        var disc = Assert.Single(records, record => record.Kind == CatalogRecordKind.Media);
+        var disc = Assert.Single(records, record => record.Kind == CatalogItemKind.Media);
         Assert.Equal("skycd-source", disc.Name);
         Assert.Null(disc.ParentId);
         Assert.Equal("NTFS", disc.Properties["FileSystem"]);
         var ids = records.Select(record => record.Id).ToHashSet(StringComparer.Ordinal);
         Assert.All(records.Where(record => record != disc), record => Assert.Contains(Assert.IsType<string>(record.ParentId), ids));
 
-        var summary = Assert.IsType<EasyDiskCatalogImportSummary>(result.Metadata["importSummary"]);
+        var summary = Assert.IsType<EasyDiskCatalogImportSummary>(result.Properties["importSummary"]);
         Assert.True(summary.OpenedEncrypted);
         Assert.Equal(4096, summary.EncryptedPageSizeCandidate);
         Assert.Equal(1, summary.Disks);
@@ -201,10 +204,11 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
         var fixture = EasyDiskCatalogFixture.Create(workDirectory);
         var copied = workspace.CreateFile("detached.edcdb", await File.ReadAllBytesAsync(fixture.DatabasePath));
         var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
-        var result = plugin.ReadAsync(copied);
-        var records = await result.Records.ToArrayAsync();
+        using var result = new InMemoryCatalogRepository();
+        await plugin.ReadAsync(copied, result);
+        var records = await result.Items.GetAll().ToArrayAsync();
         Assert.Equal("unresolved", Assert.Single(records, record => record.Id == "file:1").Properties["PreviewStatus"]);
-        Assert.True(Assert.IsType<EasyDiskCatalogImportSummary>(result.Metadata["importSummary"]).PreviewsUnresolved >= 1);
+        Assert.True(Assert.IsType<EasyDiskCatalogImportSummary>(result.Properties["importSummary"]).PreviewsUnresolved >= 1);
     }
 
     [Fact]
@@ -229,7 +233,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
         var databasePath = EasyDiskCatalogFixture.CreateOtherPassword(workDirectory);
         var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
         await Assert.ThrowsAnyAsync<EasyDiskCatalogDecryptionException>(async () =>
-            await plugin.ReadAsync(databasePath).Records.ToArrayAsync());
+            await plugin.ReadAsync(databasePath, new InMemoryCatalogRepository()));
     }
 
     [Fact]
@@ -239,7 +243,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
 
         var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
         await Assert.ThrowsAnyAsync<EasyDiskCatalogShortDatabaseFileException>(async () =>
-            await plugin.ReadAsync(databasePath).Records.ToArrayAsync());
+            await plugin.ReadAsync(databasePath, new InMemoryCatalogRepository()));
     }
 
     [Fact]
@@ -248,7 +252,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
         var databasePath = EasyDiskCatalogFixture.CreatePlaintext(workDirectory, withCatalogSchema: false);
         var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
         await Assert.ThrowsAnyAsync<EasyDiskCatalogUnsupportedException>(async () =>
-            await plugin.ReadAsync(databasePath).Records.ToArrayAsync());
+            await plugin.ReadAsync(databasePath, new InMemoryCatalogRepository()));
     }
 
     [Fact]
@@ -256,9 +260,10 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
     {
         var databasePath = EasyDiskCatalogFixture.CreatePlaintext(workDirectory, withCatalogSchema: true);
         var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
-        var result = plugin.ReadAsync(databasePath);
-        Assert.Single(await result.Records.ToArrayAsync());
-        var summary = Assert.IsType<EasyDiskCatalogImportSummary>(result.Metadata["importSummary"]);
+        using var result = new InMemoryCatalogRepository();
+        await plugin.ReadAsync(databasePath, result);
+        Assert.Single(await result.Items.GetAll().ToArrayAsync());
+        var summary = Assert.IsType<EasyDiskCatalogImportSummary>(result.Properties["importSummary"]);
         Assert.False(summary.OpenedEncrypted);
         Assert.Null(summary.EncryptedPageSizeCandidate);
     }
@@ -308,7 +313,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
         cancelled.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
-            await plugin.ReadAsync(fixture.DatabasePath, cancelled.Token).Records.ToArrayAsync());
+            await plugin.ReadAsync(fixture.DatabasePath, new InMemoryCatalogRepository(), cancelled.Token));
     }
 
     [Fact]
