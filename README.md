@@ -4,7 +4,7 @@
 [![Downloads](https://img.shields.io/github/downloads/SkyCD/SkyCD.Plugin.FileFormat.EasyDiskCatalog/total?style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.FileFormat.EasyDiskCatalog/releases)
 [![SkyCD v3.0+](https://img.shields.io/badge/SkyCD-v3.0%2B-blue?style=flat-square)](https://github.com/SkyCD/SkyCD/releases)
 
-# Easy Disk Catalog Maker
+# Easy Disk Catalog Maker Fileformats (readonly)
 
 This plugin lets SkyCD open the catalogs written by
 [Easy Disk Catalog Maker](https://rbsoft.org/downloads/easy-disk-catalog-maker/), a program for
@@ -12,7 +12,7 @@ This plugin lets SkyCD open the catalogs written by
 catalogued on your drives and discs. With it installed, those files appear in SkyCD as an ordinary
 catalog: you can browse the discs, folders and files it recorded, search for entries, and see the
 details it stored, such as sizes, dates, the categories and locations you assigned, and the records
-of discs you lent out. Importing is one way only: SkyCD never changes the original file and cannot
+of discs you lent out. Opening is one way only: SkyCD never changes the original file and cannot
 save this format back.
 
 ## Installation
@@ -20,7 +20,7 @@ save this format back.
 ### From the SkyCD marketplace (recommended)
 
 1. Open SkyCD and go to **Options → Plugins**.
-2. Search for "Easy Disk Catalog Maker" in the marketplace and choose **Install**.
+2. Search for "Easy Disk Catalog Maker Fileformats (readonly)" in the marketplace and choose **Install**.
 3. SkyCD activates the plugin; restart is not required.
 
 ### Manual installation
