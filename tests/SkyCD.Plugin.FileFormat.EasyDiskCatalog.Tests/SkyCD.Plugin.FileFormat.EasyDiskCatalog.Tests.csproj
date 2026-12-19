@@ -16,7 +16,7 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
-        <PackageReference Include="SkyCD.Testing" Version="[3.0.0-alpha.4]" />
+        <PackageReference Include="SkyCD.Testing" Version="[3.0.0-alpha.8]" />
         <ProjectReference Include="../../src/SkyCD.Plugin.FileFormat.EasyDiskCatalog/SkyCD.Plugin.FileFormat.EasyDiskCatalog.csproj" />
     </ItemGroup>
 </Project>
