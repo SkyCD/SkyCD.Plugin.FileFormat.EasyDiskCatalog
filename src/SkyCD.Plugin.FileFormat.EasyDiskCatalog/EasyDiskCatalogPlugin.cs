@@ -1,4 +1,3 @@
-using SkyCD.SDK.FileSystem.Temporary;
 using SkyCD.SDK.Database.Catalog;
 using SkyCD.SDK.Database.Catalog.Items;
 using System;
@@ -13,6 +12,9 @@ using SkyCD.SDK.FileFormats.Detection;
 using SkyCD.SDK.FileFormats.Reading;
 using SkyCD.Plugin.FileFormat.EasyDiskCatalog.Parsing;
 
+using FsDirectory = SkyCD.IO.FileSystem.Directory;
+using FsFile = SkyCD.IO.FileSystem.File;
+
 namespace SkyCD.Plugin.FileFormat.EasyDiskCatalog;
 
 /// <summary>
@@ -21,7 +23,7 @@ namespace SkyCD.Plugin.FileFormat.EasyDiskCatalog;
 /// through the isolated SQLite3 Multiple Ciphers codec bundled with this plugin.
 /// Databases are always opened read-only and are never migrated, vacuumed or re-keyed.
 /// </summary>
-public sealed class EasyDiskCatalogPlugin(ITemporaryFileService temporaryFiles) : IFileReaderCapability, IContentAwareFileFormatCapability
+public sealed class EasyDiskCatalogPlugin : IFileReaderCapability, IContentAwareFileFormatCapability
 {
     public FileFormatDescriptor SupportedFormat =>
         new(
@@ -47,7 +49,9 @@ public sealed class EasyDiskCatalogPlugin(ITemporaryFileService temporaryFiles) 
         try
         {
             stream.Position = 0;
-            using var temporary = temporaryFiles.CopyFromAsync(stream, "catalog.db").GetAwaiter().GetResult();
+            using var temporaryWorkspace = FsDirectory.CreateTempDirectory("skycd-easydiskcatalog-");
+            using var temporary = FsFile.CopyToTempFileAsync(stream, temporaryWorkspace.GetFilePath("catalog.db")).GetAwaiter().GetResult();
+            temporary.Stream.Dispose();
             using var database = EasyDiskCatalogReader.OpenDatabase(temporary.Path);
             var tables = database.ReadTableNames();
             return tables.Contains("Disks")

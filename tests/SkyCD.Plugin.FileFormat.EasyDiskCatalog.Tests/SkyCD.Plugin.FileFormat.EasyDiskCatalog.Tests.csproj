@@ -15,6 +15,7 @@
         <IsPackable>false</IsPackable>
     </PropertyGroup>
     <ItemGroup>
+        <PackageReference Include="SkyCD.IO.FileSystem" Version="[1.6.0]" />
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
         <PackageReference Include="SkyCD.Testing" Version="[3.0.0-alpha.10]" />
         <ProjectReference Include="../../src/SkyCD.Plugin.FileFormat.EasyDiskCatalog/SkyCD.Plugin.FileFormat.EasyDiskCatalog.csproj" />

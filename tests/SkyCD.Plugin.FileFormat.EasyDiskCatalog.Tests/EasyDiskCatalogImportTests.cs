@@ -57,7 +57,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
         var fixturePath = Path.Combine(AppContext.BaseDirectory, "Fixtures", "skycd.edcdb");
         var fixtureBytes = await File.ReadAllBytesAsync(fixturePath);
         var databasePath = workspace.CreateFile("skycd.edcdb", fixtureBytes);
-        var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
+        var plugin = new EasyDiskCatalogPlugin();
 
         using var detectionStream = new MemoryStream(fixtureBytes);
         detectionStream.Position = 17;
@@ -97,7 +97,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
     [Fact]
     public void ReadOnlyCapabilityDoesNotExposeAWriter()
     {
-        var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
+        var plugin = new EasyDiskCatalogPlugin();
         Assert.IsAssignableFrom<IFileReaderCapability>(plugin);
         Assert.False(plugin.SupportedFormat.CanWrite);
         Assert.False(typeof(IFileWriterCapability).IsAssignableFrom(typeof(EasyDiskCatalogPlugin)));
@@ -204,7 +204,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
     {
         var fixture = EasyDiskCatalogFixture.Create(workDirectory);
         var copied = workspace.CreateFile("detached.edcdb", await File.ReadAllBytesAsync(fixture.DatabasePath));
-        var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
+        var plugin = new EasyDiskCatalogPlugin();
         using var result = new InMemoryCatalogRepository();
         await plugin.ReadAsync(copied, result);
         var records = await result.Items.GetAll().ToArrayAsync();
@@ -232,7 +232,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
     public async Task WrongPassword_ReturnsDecryptionDiagnostic()
     {
         var databasePath = EasyDiskCatalogFixture.CreateOtherPassword(workDirectory);
-        var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
+        var plugin = new EasyDiskCatalogPlugin();
         await Assert.ThrowsAnyAsync<EasyDiskCatalogDecryptionException>(async () =>
             await plugin.ReadAsync(databasePath, new InMemoryCatalogRepository()));
     }
@@ -242,7 +242,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
     {
         var databasePath = workspace.CreateFile("tiny.edcdb", [0x01, 0x02, 0x03, 0x04, 0x05]);
 
-        var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
+        var plugin = new EasyDiskCatalogPlugin();
         await Assert.ThrowsAnyAsync<EasyDiskCatalogShortDatabaseFileException>(async () =>
             await plugin.ReadAsync(databasePath, new InMemoryCatalogRepository()));
     }
@@ -251,7 +251,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
     public async Task PlaintextNonCatalog_ReturnsUnsupportedDiagnostic()
     {
         var databasePath = EasyDiskCatalogFixture.CreatePlaintext(workDirectory, withCatalogSchema: false);
-        var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
+        var plugin = new EasyDiskCatalogPlugin();
         await Assert.ThrowsAnyAsync<EasyDiskCatalogUnsupportedException>(async () =>
             await plugin.ReadAsync(databasePath, new InMemoryCatalogRepository()));
     }
@@ -260,7 +260,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
     public async Task PlaintextCatalogSchema_ImportsWithoutPassword()
     {
         var databasePath = EasyDiskCatalogFixture.CreatePlaintext(workDirectory, withCatalogSchema: true);
-        var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
+        var plugin = new EasyDiskCatalogPlugin();
         using var result = new InMemoryCatalogRepository();
         await plugin.ReadAsync(databasePath, result);
         Assert.Single(await result.Items.GetAll().ToArrayAsync());
@@ -273,7 +273,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
     public void Detection_AcceptsCatalogsAndRejectsOtherContent()
     {
         var fixture = EasyDiskCatalogFixture.Create(workDirectory);
-        var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
+        var plugin = new EasyDiskCatalogPlugin();
 
         using (var encrypted = File.OpenRead(fixture.DatabasePath))
         {
@@ -309,7 +309,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
     public async Task CancelledImport_ThrowsOperationCanceled()
     {
         var fixture = EasyDiskCatalogFixture.Create(workDirectory);
-        var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
+        var plugin = new EasyDiskCatalogPlugin();
         using var cancelled = new CancellationTokenSource();
         cancelled.Cancel();
 
