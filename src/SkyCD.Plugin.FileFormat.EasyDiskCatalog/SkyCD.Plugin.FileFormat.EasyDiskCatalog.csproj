@@ -17,7 +17,7 @@
         <AssemblyTitle>Easy Disk Catalog Maker Fileformats (readonly)</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.5</Version>
+        <Version>0.1.6</Version>
         <PackageId>SkyCD.Plugin.FileFormat.EasyDiskCatalog</PackageId>
         <Description>Open Easy Disk Catalog Maker 1.7 databases (.edcdb) in read-only mode.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>

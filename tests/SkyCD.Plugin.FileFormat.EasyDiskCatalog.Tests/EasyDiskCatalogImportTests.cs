@@ -1,7 +1,7 @@
 using SkyCD.Testing;
 using SkyCD.Plugin.FileFormat.EasyDiskCatalog.Parsing;
-using SkyCD.SDK.Models;
-using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
+
 using SkyCD.Plugin.FileFormat.EasyDiskCatalog.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,8 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.FileFormats;
+using SkyCD.SDK.FileFormats.Reading;
+using SkyCD.SDK.FileFormats.Writing;
 using SkyCD.TestSupport;
 using Xunit;
 using SkyCD.Plugin.FileFormat.EasyDiskCatalog.Models;
@@ -64,7 +65,7 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
         Assert.Equal(17, detectionStream.Position);
 
         using var result = new InMemoryCatalogRepository();
-        await Assert.IsAssignableFrom<IFileReader>(plugin).ReadAsync(databasePath, result);
+        await Assert.IsAssignableFrom<IFileReaderCapability>(plugin).ReadAsync(databasePath, result);
         var records = await result.Items.GetAll().ToArrayAsync();
         Assert.Equal(5021, records.Length);
         var disc = Assert.Single(records, record => record.Kind == CatalogItemKind.Media);
@@ -97,9 +98,9 @@ public sealed class EasyDiskCatalogImportTests : IDisposable
     public void ReadOnlyCapabilityDoesNotExposeAWriter()
     {
         var plugin = new EasyDiskCatalogPlugin(TestTemporaryFiles.Instance);
-        Assert.IsAssignableFrom<IFileReader>(plugin);
+        Assert.IsAssignableFrom<IFileReaderCapability>(plugin);
         Assert.False(plugin.SupportedFormat.CanWrite);
-        Assert.False(typeof(IFileWriter).IsAssignableFrom(typeof(EasyDiskCatalogPlugin)));
+        Assert.False(typeof(IFileWriterCapability).IsAssignableFrom(typeof(EasyDiskCatalogPlugin)));
     }
 
     [Fact]

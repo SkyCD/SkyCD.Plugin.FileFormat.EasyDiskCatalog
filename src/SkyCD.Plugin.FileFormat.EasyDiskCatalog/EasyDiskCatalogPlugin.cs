@@ -1,13 +1,16 @@
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.FileSystem.Temporary;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using SkyCD.SDK.Capabilities.Catalog;
+
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.FileFormats;
+using SkyCD.SDK.FileFormats;
+using SkyCD.SDK.FileFormats.Detection;
+using SkyCD.SDK.FileFormats.Reading;
 using SkyCD.Plugin.FileFormat.EasyDiskCatalog.Parsing;
 
 namespace SkyCD.Plugin.FileFormat.EasyDiskCatalog;
@@ -18,7 +21,7 @@ namespace SkyCD.Plugin.FileFormat.EasyDiskCatalog;
 /// through the isolated SQLite3 Multiple Ciphers codec bundled with this plugin.
 /// Databases are always opened read-only and are never migrated, vacuumed or re-keyed.
 /// </summary>
-public sealed class EasyDiskCatalogPlugin(IPluginTemporaryFileService temporaryFiles) : IFileReader, IContentAwareFileFormatCapability
+public sealed class EasyDiskCatalogPlugin(ITemporaryFileService temporaryFiles) : IFileReaderCapability, IContentAwareFileFormatCapability
 {
     public FileFormatDescriptor SupportedFormat =>
         new(
@@ -93,7 +96,7 @@ public sealed class EasyDiskCatalogPlugin(IPluginTemporaryFileService temporaryF
                 ParentId = (string?)row["parentId"],
                 Size = (long)row["size"]!,
                 ChildrenCount = (long)row["childrenCount"]!,
-                Properties = new SkyCD.SDK.Properties.PropertiesCollection((Dictionary<string, object?>)row["properties"]!)
+                Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection((Dictionary<string, object?>)row["properties"]!)
             };
         }
 
